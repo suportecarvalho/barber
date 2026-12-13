@@ -40,20 +40,61 @@ const Home = async () => {
   const barbershop = await getMainBarbershop()
 
   if (!barbershop) {
+    // Diagnóstico de configuração (apenas presença das variáveis, sem valores)
+    const envStatus = [
+      ["DATABASE_URL", Boolean(process.env.DATABASE_URL)],
+      ["NEXT_AUTH_SECRET", Boolean(process.env.NEXT_AUTH_SECRET)],
+      ["GOOGLE_CLIENT_ID", Boolean(process.env.GOOGLE_CLIENT_ID)],
+      ["GOOGLE_CLIENT_SECRET", Boolean(process.env.GOOGLE_CLIENT_SECRET)],
+    ] as const
+
     return (
       <div>
         <Header />
-        <p className="p-5 text-center text-gray-400">
-          Nenhuma barbearia configurada ainda.
-        </p>
+        <div className="mx-auto max-w-[640px] space-y-4 p-5">
+          <h1 className="text-xl font-bold">
+            Sistema ainda não configurado
+          </h1>
+          <p className="text-sm text-gray-400">
+            Nenhuma barbearia foi encontrada. Verifique as variáveis de
+            ambiente na Vercel e confirme se o banco está acessível e se as
+            migrations + seed já foram executados:
+          </p>
+          <ul className="space-y-2 rounded-lg bg-card p-4 text-sm">
+            {envStatus.map(([name, ok]) => (
+              <li key={name} className="flex items-center justify-between">
+                <code>{name}</code>
+                <span className={ok ? "text-green-400" : "text-red-400"}>
+                  {ok ? "definida" : "FALTANDO"}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm text-gray-400">
+            Se todas estiverem definidas, confira a conexão com o banco e rode{" "}
+            <code>npx prisma migrate deploy</code> e{" "}
+            <code>npx prisma db seed</code> usando a URL do banco online.
+          </p>
+        </div>
       </div>
     )
   }
 
-  const session = await getServerSession(authOptions)
-  const confirmedBookings = (await getConfirmedBookings()).filter(
-    (booking) => booking.service.barbershopId === barbershop.id,
-  )
+  let session = null
+  try {
+    session = await getServerSession(authOptions)
+  } catch (error) {
+    console.error("[Home] falha ao obter sessão:", error)
+  }
+
+  let confirmedBookings: Awaited<ReturnType<typeof getConfirmedBookings>> = []
+  try {
+    confirmedBookings = (await getConfirmedBookings()).filter(
+      (booking) => booking.service.barbershopId === barbershop.id,
+    )
+  } catch (error) {
+    console.error("[Home] falha ao buscar agendamentos:", error)
+  }
 
   const ratings: { score: number; userId: string; comment?: string }[] =
     (barbershop.ratings ?? []) as any

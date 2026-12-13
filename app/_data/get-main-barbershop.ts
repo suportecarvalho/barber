@@ -14,14 +14,21 @@ export const getMainBarbershop = async () => {
     ratings: true,
   } as const
 
-  const byName = await db.barbershop.findFirst({
-    where: { name: MAIN_BARBERSHOP_NAME },
-    include,
-  })
-  if (byName) return byName
+  try {
+    const byName = await db.barbershop.findFirst({
+      where: { name: MAIN_BARBERSHOP_NAME },
+      include,
+    })
+    if (byName) return byName
 
-  return db.barbershop.findFirst({
-    orderBy: { createdAt: "asc" },
-    include,
-  })
+    return await db.barbershop.findFirst({
+      orderBy: { createdAt: "asc" },
+      include,
+    })
+  } catch (error) {
+    // Ex.: DATABASE_URL ausente/inválida ou banco fora do ar em produção.
+    // Retorna null para a home exibir a tela de configuração em vez de erro 500.
+    console.error("[getMainBarbershop] falha ao consultar o banco:", error)
+    return null
+  }
 }
