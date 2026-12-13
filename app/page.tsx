@@ -22,6 +22,10 @@ import {
 } from "./_components/ui/table"
 import { Button } from "./_components/ui/button"
 
+// A home consulta o banco em runtime; não pré-renderizar no build
+// (evita exigir DATABASE_URL já configurada durante o deploy na Vercel).
+export const dynamic = "force-dynamic"
+
 const OPENING_HOURS: Array<[string, string]> = [
   ["Segunda", "08:00 - 18:00"],
   ["Terça-feira", "08:00 - 18:00"],
