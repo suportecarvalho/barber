@@ -1,15 +1,18 @@
 import type { Metadata } from "next"
-import { Nunito } from "next/font/google"
+import localFont from "next/font/local"
 import "./globals.css"
 import { Toaster } from "sonner"
 import Footer from "./_components/footer"
 import AuthProvider from "./_providers/auth"
 import { MAIN_BARBERSHOP_NAME } from "./_constants/barbershop"
 
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600", "700", "800", "900"],
+// Fonte auto-hospedada (subset latin variável 200-1000): evita que o build
+// dependa de buscar o Google Fonts em tempo de compilação (falhava na Vercel).
+const nunito = localFont({
+  src: "./fonts/Nunito-Variable.woff2",
+  weight: "200 1000",
   variable: "--font-nunito",
+  display: "swap",
 })
 
 export const metadata: Metadata = {
